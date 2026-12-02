@@ -43,10 +43,23 @@ describe("getIndexHtml", () => {
       expect(html).toContain('placeholder="https://github.com/owner/repo"');
     });
 
+    it("reports an empty repo URL inline instead of a browser alert", () => {
+      const html = getIndexHtml();
+      expect(html).toContain('id="repoUrlError" role="alert"');
+      expect(html).toContain("setFieldError('Please enter a repository URL')");
+      expect(html).not.toMatch(/\balert\(/);
+    });
+
     it("has an analyze button", () => {
       const html = getIndexHtml();
       expect(html).toContain('id="analyzeBtn"');
-      expect(html).toContain("onclick=\"analyze()\"");
+    });
+
+    it("wires handlers in script because the CSP blocks inline event attributes", () => {
+      const html = getIndexHtml();
+      expect(html).not.toMatch(/\son[a-z]+="/);
+      expect(html).toContain("getElementById('analyzeBtn').addEventListener('click'");
+      expect(html).toContain("getElementById('modalClose').addEventListener('click', closeModal)");
     });
 
     it("has a progress container", () => {

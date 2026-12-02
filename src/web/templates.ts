@@ -26,7 +26,7 @@ export function getIndexHtml(): string {
       -webkit-text-fill-color: transparent;
     }
     .subtitle { color: #888; margin-bottom: 2rem; }
-    .input-group { display: flex; gap: 1rem; margin-bottom: 2rem; }
+    .input-group { display: flex; gap: 1rem; margin-bottom: 0.5rem; }
     input { 
       flex: 1; 
       padding: 1rem; 
@@ -37,6 +37,8 @@ export function getIndexHtml(): string {
       font-size: 1rem;
     }
     input:focus { outline: none; border-color: #00d9ff; }
+    input.invalid, input.invalid:focus { border-color: #ff4757; }
+    .field-error { min-height: 1.5rem; margin-bottom: 1rem; color: #ff4757; font-size: 0.95rem; }
     button { 
       padding: 1rem 2rem; 
       border: none; 
@@ -148,9 +150,10 @@ export function getIndexHtml(): string {
     <p class="subtitle">Generate onboarding documentation for any GitHub repository</p>
     
     <div class="input-group">
-      <input type="text" id="repoUrl" placeholder="https://github.com/owner/repo" />
-      <button id="analyzeBtn" onclick="analyze()">Analyze</button>
+      <input type="text" id="repoUrl" placeholder="https://github.com/owner/repo" aria-describedby="repoUrlError" />
+      <button id="analyzeBtn">Analyze</button>
     </div>
+    <div class="field-error" id="repoUrlError" role="alert"></div>
 
     <div class="progress" id="progress" style="display: none;"></div>
 
@@ -161,11 +164,11 @@ export function getIndexHtml(): string {
     </div>
   </div>
 
-  <div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal">
     <div class="modal-content">
       <div class="modal-header">
         <h2 id="modalTitle"></h2>
-        <button class="close" onclick="closeModal()">&times;</button>
+        <button class="close" id="modalClose" aria-label="Close">&times;</button>
       </div>
       <pre id="modalContent"></pre>
     </div>
@@ -196,9 +199,22 @@ export function getIndexHtml(): string {
       return filename;
     }
 
+    function setFieldError(message) {
+      const input = document.getElementById('repoUrl');
+      document.getElementById('repoUrlError').textContent = message;
+      input.classList.toggle('invalid', Boolean(message));
+      input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    }
+
     async function analyze() {
-      const repoUrl = document.getElementById('repoUrl').value.trim();
-      if (!repoUrl) return alert('Please enter a repository URL');
+      const input = document.getElementById('repoUrl');
+      const repoUrl = input.value.trim();
+      if (!repoUrl) {
+        setFieldError('Please enter a repository URL');
+        input.focus();
+        return;
+      }
+      setFieldError('');
 
       const btn = document.getElementById('analyzeBtn');
       btn.disabled = true;
@@ -337,6 +353,14 @@ export function getIndexHtml(): string {
       btn.disabled = false;
       btn.textContent = 'Analyze';
     }
+
+    // Inline on* attributes are blocked by the page's CSP (script-src-attr 'none').
+    document.getElementById('analyzeBtn').addEventListener('click', () => { void analyze(); });
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('modal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeModal();
+    });
+    document.getElementById('repoUrl').addEventListener('input', () => setFieldError(''));
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeModal();

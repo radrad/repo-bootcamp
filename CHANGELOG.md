@@ -35,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Web dashboard buttons (Analyze, file viewer close) work in real browsers: handlers are attached in script because the page's CSP blocks inline `onclick` attributes.
+- Web dashboard reports an empty repository URL inline under the field instead of a browser alert.
 - Reused shared prompt helper builders in `src/agent.ts` for standard/fast prompt construction.
 - Preserved caught error causes in `src/watch.ts` non-fast-forward rethrows.
 - Added missing web middleware dependencies/types (`helmet`, `express-rate-limit`, `@types/helmet`) for type-checking.
